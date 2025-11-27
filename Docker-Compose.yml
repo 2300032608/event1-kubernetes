@@ -1,0 +1,36 @@
+version: "3"
+services:
+  mysql:
+    image: mysql:8
+    container_name: ems-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: eventsdb
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  backend:
+    image: your-dockerhub-username/ems-backend:latest
+    container_name: ems-backend
+    depends_on:
+      - mysql
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: eventsdb
+    ports:
+      - "5000:5000"
+
+  frontend:
+    image: your-dockerhub-username/ems-frontend:latest
+    container_name: ems-frontend
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  mysql_data:
